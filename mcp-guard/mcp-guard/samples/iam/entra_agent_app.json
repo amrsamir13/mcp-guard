@@ -1,0 +1,6 @@
+{
+  "displayName": "helpdesk-agent",
+  "requiredResourceAccess": [{"resourceAppId": "graph", "scopes": ["User.Read", "Directory.ReadWrite.All", "RoleManagement.ReadWrite.Directory"]}],
+  "assignableScopes": ["/"],
+  "permissions": [{"actions": ["*"], "notActions": []}]
+}

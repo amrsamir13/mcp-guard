@@ -1,0 +1,1 @@
+{"repo/config/*": "platform-team@example.com", "repo/.env*": "payments-dev@example.com", "iam/*": "cloud-iam@example.com", "repo/app.py": "payments-dev@example.com"}

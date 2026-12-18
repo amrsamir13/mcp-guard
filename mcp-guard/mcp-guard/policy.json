@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "default_owner": "security-engineering@example.com",
+  "tools": {
+    "read_ticket": {
+      "action": "read",
+      "risk": "low",
+      "owner": "helpdesk-platform@example.com"
+    },
+    "create_ticket": {
+      "action": "write",
+      "risk": "medium",
+      "owner": "helpdesk-platform@example.com"
+    },
+    "delete_repo": {
+      "action": "delete",
+      "risk": "critical",
+      "owner": "devops@example.com",
+      "requires_approval": true
+    },
+    "export_all_records": {
+      "action": "export",
+      "risk": "critical",
+      "owner": "data-governance@example.com",
+      "requires_approval": true
+    }
+  },
+  "roles": {
+    "support-agent": {
+      "allow": [
+        {
+          "tool": "read_ticket",
+          "args": {
+            "project": {
+              "enum": [
+                "SUPPORT",
+                "IT"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "create_ticket",
+          "args": {
+            "project": {
+              "enum": [
+                "SUPPORT",
+                "IT"
+              ]
+            }
+          }
+        }
+      ],
+      "deny": [
+        {
+          "action": "delete"
+        }
+      ]
+    },
+    "support-user": {
+      "allow": [
+        {
+          "tool": "read_ticket"
+        },
+        {
+          "tool": "create_ticket"
+        }
+      ]
+    },
+    "intern": {
+      "allow": [
+        {
+          "action": "read"
+        }
+      ],
+      "deny": [
+        {
+          "action": "write"
+        },
+        {
+          "action": "delete"
+        },
+        {
+          "action": "export"
+        }
+      ]
+    },
+    "data-steward": {
+      "allow": [
+        {
+          "tool": "read_ticket"
+        },
+        {
+          "tool": "export_all_records",
+          "args": {
+            "table": {
+              "enum": [
+                "tickets"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "export-bot": {
+      "allow": []
+    }
+  },
+  "identities": {
+    "agent:helpdesk-bot": {
+      "roles": [
+        "support-agent"
+      ],
+      "owner": "helpdesk-platform@example.com"
+    },
+    "agent:data-bot": {
+      "roles": [
+        "export-bot"
+      ],
+      "owner": "data-governance@example.com"
+    },
+    "user:alice": {
+      "roles": [
+        "support-user"
+      ]
+    },
+    "user:bob-intern": {
+      "roles": [
+        "intern"
+      ]
+    },
+    "user:carol": {
+      "roles": [
+        "data-steward"
+      ]
+    },
+    "agent:report-bot": {
+      "roles": [
+        "export-bot"
+      ],
+      "owner": "data-governance@example.com"
+    }
+  },
+  "approvals": [
+    {
+      "id": "CHG-1042",
+      "tool": "export_all_records",
+      "agent": "agent:data-bot",
+      "user": "user:carol",
+      "approved_by": "ciso@example.com",
+      "expires": "2099-12-31T00:00:00Z"
+    },
+    {
+      "id": "CHG-0007",
+      "tool": "export_all_records",
+      "agent": "agent:report-bot",
+      "approved_by": "cab@example.com",
+      "expires": "2025-01-01T00:00:00Z"
+    }
+  ]
+}

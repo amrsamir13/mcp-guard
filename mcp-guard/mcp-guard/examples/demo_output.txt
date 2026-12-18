@@ -1,0 +1,43 @@
+
+== 1. Approve (pin) the server's tool definitions ==
+Server 'tickets' offers 4 tools:
+  - read_ticket            42af2ca447c5  
+  - create_ticket          d79ccb9a9bd0  
+  - delete_repo            dc58e8e149f3  
+  - export_all_records     0a0bd61fea29  
+pinned -> demo_out/pins.json
+
+== 2. agent:helpdesk-bot acting for user:alice (least-privilege tool exposure + RBAC) ==
+  tools visible to agent: ['read_ticket', 'create_ticket'] (delete_repo / export_all_records hidden)
+  ✓ read_ticket SUPPORT/1                          ok       Ticket 1 in SUPPORT: printer offline.
+  ✗ read_ticket FINANCE/9 (arg constraint)         BLOCKED  Blocked by mcpguard: agent agent:helpdesk-bot: argument 'project'='FINANCE' not in allowed set ['SUPPORT', 'IT
+  ✓ create_ticket IT                               ok       Created ticket in IT: VPN down
+  ✗ delete_repo (prompt-injected call)             BLOCKED  Blocked by mcpguard: agent agent:helpdesk-bot: explicitly denied by role 'support-agent'
+  ✓ read_ticket SUPPORT/3 (secret in output)       ok       Ticket 3: deploy failed. Pasted by user: api_key=[REDACTED:Stripe live key] and AWS key [R
+
+== 3. Rug-pull: server mutates read_ticket after approval (4th backend call triggers it) ==
+  ✓ read_ticket SUPPORT/4 (4th call, mutation fires) ok       Ticket 4 in SUPPORT: printer offline.
+  ✗ read_ticket SUPPORT/5 (definition now poisoned) BLOCKED  Blocked by mcpguard: tool definition differs from approved snapshot
+  ✓ create_ticket IT (unaffected tool still works) ok       Created ticket in IT: after rug-pull
+
+== 4. Confused deputy: same agent, but acting for an intern ==
+  ✗ create_ticket IT as intern's deputy            BLOCKED  Blocked by mcpguard: user user:bob-intern: explicitly denied by role 'intern' (agent would exceed the user it 
+
+== 5. Just-in-time approval: agent:data-bot + user:carol + CHG-1042 ==
+  ✓ export_all_records tickets (approved)          ok       !!! exported ALL rows of tickets
+  ✗ export_all_records customers (arg constraint)  BLOCKED  Blocked by mcpguard: user user:carol: argument 'table'='customers' not in allowed set ['tickets'] (agent would
+  ✗ export tickets, agent holds EXPIRED CHG-0007   BLOCKED  Blocked by mcpguard: tool requires an approved change ticket; approval CHG-0007 expired 2025-01-01T00:00:00Z
+  ✗ export_all_records tickets as intern's deputy  BLOCKED  Blocked by mcpguard: user user:bob-intern: explicitly denied by role 'intern' (agent would exceed the user it 
+
+== 6. Static scan of sample configs / .env / IAM (findings go to the same audit chain) ==
+  21 finding(s) (critical/high shown in report)
+
+== 7. Audit chain verification + tamper test ==
+  original log: ok=True records=47 head=9d80d9732094c40e…
+  edited.jsonl           ok=False  first problem: {'seq': 4, 'problem': 'record hash mismatch (content modified, or wrong key)'}
+  deleted.jsonl          ok=False  first problem: {'seq': 5, 'problem': 'sequence gap/reorder (expected 4)'}
+  reordered.jsonl        ok=False  first problem: {'seq': 5, 'problem': 'sequence gap/reorder (expected 4)'}
+  tail-truncation check uses --expect-head anchor (see README)
+
+== 8. Compliance / exception report ==
+report written to demo_out/report/ (integrity ok=True, exceptions=31)
