@@ -47,3 +47,6 @@ Evaluation order: unknown tool → deny; explicit deny (agent or user) → deny;
 - The audit file protects against editing, not against an attacker with write access who re-chains **without** the HMAC key and removes the tail: use `MCPGUARD_AUDIT_KEY`, ship the head hash off-box (WORM / SIEM), and run `verify --expect-head`.
 - Scanner is regex/heuristic (false positives/negatives expected); inline `mcpguard:ignore` suppresses a line.
 - Control mappings are illustrative — reconcile with your own SoA/control library.
+
+## Note 
+This is a local stdio proxy prototype. For production, you need to bind identity to OIDC/Entra tokens, use an HMAC audit key, ship the head hash off-box, and add support for Streamable HTTP/SSE MCP transports.
